@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maruthi Cafe House — Menu & Bill</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f6f6f6; padding-bottom: 100px; color: #222; }
+    header { background: #1f2937; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .table-badge { background: #f59e0b; color: #111; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 0.9rem; }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .section-title { font-size: 0.95rem; font-weight: 700; margin: 16px 0 8px; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Full-Image Today's Special Box */
+    .special-banner-card {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .special-full-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.03);
+    }
+    .special-fallback-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+    }
+    .special-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+    }
+    .special-chip {
+      background: #f59e0b;
+      color: #111827;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .special-arrows {
+      display: flex;
+      gap: 6px;
+    }
+    .sp-arrow-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(17, 24, 39, 0.72);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .special-bottom-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 14px 12px;
+      background: linear-gradient(to top, rgba(17, 24, 39, 0.88), rgba(17, 24, 39, 0.35), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 3;
+    }
+    .sp-meta h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+    .sp-meta .sp-price {
+      color: #fde68a;
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .sp-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .sp-add-btn {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .sp-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .sp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.45);
+      padding: 0;
+      cursor: pointer;
+    }
+    .sp-dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: #fbbf24;
+    }
+
+    /* Menu Cards */
+    .item-card { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .item-card.sold-out { opacity: 0.58; background: #f3f4f6; }
+    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #e5e7eb; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #6b7280; }
+    .item-info h3 { margin: 0 0 4px; font-size: 1rem; }
+    .item-price { font-weight: 700; color: #059669; font-size: 0.95rem; }
+    .badge-special { background: #fde68a; color: #92400e; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: 700; }
+    .sold-out-tag { color: #dc2626; font-weight: 700; font-size: 0.85rem; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .qty-btn { width: 32px; height: 32px; border: none; border-radius: 8px; background: #e5e7eb; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+    .qty-btn.add { background: #10b981; color: #fff; }
+    .qty-count { font-weight: 700; min-width: 16px; text-align: center; }
+
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.15); z-index: 20; }
+    .whatsapp-btn { background: #25D366; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .whatsapp-btn:disabled { background: #6b7280; cursor: not-allowed; }
+    .bill-card, .feedback-card { background: #fff; border-radius: 12px; padding: 18px; margin-top: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .bill-card { border-top: 5px solid #ef4444; }
+    .alert-unpaid { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 12px; font-weight: 600; }
+    .bill-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; font-size: 0.95rem; }
+    .bill-total { display: flex; justify-content: space-between; padding-top: 12px; font-size: 1.2rem; font-weight: 800; color: #111827; }
+    .order-more-btn {
+      width: 100%;
+      margin-top: 14px;
+      background: #f59e0b;
+      color: #111827;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .status-pill { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .pill-free { background: #d1fae5; color: #065f46; }
+    .pill-unpaid { background: #fee2e2; color: #991b1b; }
+    .rating-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .rate-btn { padding: 10px 6px; border: 1px solid #d1d5db; border-radius: 8px; background: #f9fafb; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .rate-btn.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .fb-input { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; margin-top: 6px; }
+    .fb-submit { width: 100%; margin-top: 10px; background: #111827; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Maruthi Cafe House</h1>
+    <span class="table-badge" id="tableBadge">Table 1</span>
+  </div>
+  <span class="status-pill pill-free" id="tableStatusPill">Free</span>
+</header>
+
+<div class="container" id="mainContent"><p>Loading live menu...</p></div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div>
+    <div style="font-size: 0.85rem; color: #9ca3af;" id="itemCount">0 items</div>
+    <div style="font-size: 1.15rem; font-weight: 700;">Total: ₹<span id="totalAmount">0</span></div>
+  </div>
+  <button class="whatsapp-btn" id="orderBtn" disabled onclick="sendWhatsAppOrder()">Order on WhatsApp</button>
+</div>
+
+<script>
+  const CAFE_WHATSAPP = "918008330357";
+  const TOTAL_TABLES = 10;
+  const MAX_HISTORY_MONTHS = 3;
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAbrCHfsGdcc9K-MHOFug8riyf0Dznmcbc",
+    authDomain: "cafe-menu-live.firebaseapp.com",
+    databaseURL: "https://cafe-menu-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "cafe-menu-live",
+    storageBucket: "cafe-menu-live.firebasestorage.app",
+    messagingSenderId: "1025394575662",
+    appId: "1:1025394575662:web:0a562317a446a6a333d2bf",
+    measurementId: "G-NJ12G5JYTB"
+  };
+
+  const DEFAULT_MENU = [
+    { id: 1, name: "Tea", price: 10, category: "Beverages", available: true, special: false, image: "" },
+    { id: 2, name: "Coffee", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 3, name: "Boost", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 4, name: "Horlicks", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 5, name: "Allam Tea", price: 20, category: "Beverages", available: true, special: true, image: "" },
+    { id: 6, name: "Sonti Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 7, name: "Black Coffee", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 8, name: "Green Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 9, name: "Lemon Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 10, name: "Milk", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 11, name: "Bonda Bajji", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 12, name: "Gare", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 13, name: "Vada", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 14, name: "Cutting Bajji", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 15, name: "Egg Bajji", price: 20, category: "Tiffins", available: true, special: true, image: "" }
+  ];
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db = firebase.database();
+  const menuRef = db.ref("cafeMenu");
+  const tablesRef = db.ref("cafeTables");
+  const monthlyStatsRef = db.ref("cafeMonthlyStats");
+  const reviewsRef = db.ref("cafeReviews");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let currentTable = parseInt(urlParams.get("table")) || 1;
+  if (currentTable < 1 || currentTable > TOTAL_TABLES) currentTable = 1;
+  document.getElementById("tableBadge").textContent = `Table ${currentTable}`;
+
+  let menu = DEFAULT_MENU;
+  let tablesData = {};
+  let cart = {};
+  let selectedRating = "";
+  let specialSlideIndex = 0;
+  let forceMenuView = false;
+
+  setInterval(() => {
+    const specials = getActiveSpecials();
+    if (specials.length > 1 && !shouldShowBill(getTableState(currentTable))) {
+      specialSlideIndex = (specialSlideIndex + 1) % specials.length;
+      renderSpecialsCarousel(specials);
+    }
+  }, 3500);
+
+  menuRef.on("value", (snap) => {
+    const val = snap.val();
+    if (Array.isArray(val) && val.length > 0) menu = val;
+    else if (val && typeof val === "object") menu = Object.values(val);
+    else menu = DEFAULT_MENU;
+    renderView();
+  }, (err) => {
+    console.error("Menu sync error:", err);
+    renderView();
+  });
+
+  tablesRef.on("value", (snap) => {
+    tablesData = snap.val() || {};
+    const tState = getTableState(currentTable);
+    if (!(tState.status === "unpaid" && tState.total > 0)) {
+      forceMenuView = false;
+    }
+    renderView();
+  }, (err) => {
+    console.error("Tables sync error:", err);
+    renderView();
+  });
+
+  function getLocalDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getLocalMonthKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function pruneOldMonths() {
+    monthlyStatsRef.once("value", (snap) => {
+      const all = snap.val() || {};
+      const monthKeys = Object.keys(all).sort(); // Oldest YYYY-MM first
+      if (monthKeys.length > MAX_HISTORY_MONTHS) {
+        const toDelete = monthKeys.slice(0, monthKeys.length - MAX_HISTORY_MONTHS);
+        toDelete.forEach(mk => monthlyStatsRef.child(mk).remove());
+      }
+    });
+  }
+
+  function getActiveSpecials() {
+    return menu.filter(item => item.special && item.available);
+  }
+
+  function getTableState(tNum) {
+    return tablesData[`table_${tNum}`] || { status: "free", items: [], total: 0, orderCount: 0 };
+  }
+
+  function shouldShowBill(tState) {
+    return tState.status === "unpaid" && tState.total > 0 && !forceMenuView;
+  }
+
+  function openOrderMore() {
+    forceMenuView = true;
+    renderView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderMediaHtml(item, className) {
+    const fallbackEmoji = item.category === "Beverages" ? "☕" : "🍽️";
+    if (item.image && item.image.trim()) {
+      return `<img src="${item.image}" alt="${item.name}" class="${className}" onerror="this.outerHTML='<div class=\\'${className}\\'>${fallbackEmoji}</div>'" />`;
+    }
+    return `<div class="${className}">${fallbackEmoji}</div>`;
+  }
+
+  function renderView() {
+    const tState = getTableState(currentTable);
+    const pill = document.getElementById("tableStatusPill");
+    const cartBar = document.getElementById("cartBar");
+
+    if (shouldShowBill(tState)) {
+      pill.textContent = "Bill Pending";
+      pill.className = "status-pill pill-unpaid";
+      cartBar.style.display = "none";
+      renderBillScreen(tState);
+    } else {
+      const hasOpenBill = tState.status === "unpaid" && tState.total > 0;
+      pill.textContent = hasOpenBill ? `Adding to Bill (₹${tState.total})` : "Ready to Order";
+      pill.className = hasOpenBill ? "status-pill pill-unpaid" : "status-pill pill-free";
+      cartBar.style.display = "flex";
+      renderMenuScreen();
+      updateCartBar();
+    }
+  }
+
+  function renderSpecialsCarousel(specials) {
+    const host = document.getElementById("specialsHost");
+    if (!host) return;
+    if (!specials.length) {
+      host.innerHTML = "";
+      return;
+    }
+    if (specialSlideIndex >= specials.length) specialSlideIndex = 0;
+    const item = specials[specialSlideIndex];
+    const qty = cart[item.id] || 0;
+    const fallbackEmoji = item.category === "Beverages" ? "☕" : "🍽️";
+
+    const bgHtml = item.image && item.image.trim()
+      ? `<img src="${item.image}" alt="${item.name}" class="special-full-img" onerror="this.outerHTML='<div class=\\'special-fallback-bg\\'>${fallbackEmoji}</div>'" />`
+      : `<div class="special-fallback-bg">${fallbackEmoji}</div>`;
+
+    const dotsHtml = specials.map((_, idx) =>
+      `<button type="button" class="sp-dot ${idx === specialSlideIndex ? "active" : ""}" onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}"></button>`
+    ).join("");
+
+    host.innerHTML = `
+      <div class="special-banner-card">
+        ${bgHtml}
+        <div class="special-top-bar">
+          <span class="special-chip">✨ Today's Special (${specialSlideIndex + 1}/${specials.length})</span>
+          ${specials.length > 1 ? `
+            <div class="special-arrows">
+              <button type="button" class="sp-arrow-btn" onclick="stepSlide(-1)">&lt;</button>
+              <button type="button" class="sp-arrow-btn" onclick="stepSlide(1)">&gt;</button>
+            </div>
+          ` : ""}
+        </div>
+        <div class="special-bottom-overlay">
+          <div class="sp-meta">
+            <h3>${item.name}</h3>
+            <div class="sp-price">₹${item.price}</div>
+          </div>
+          <div class="sp-right-col">
+            <button type="button" class="sp-add-btn" onclick="updateQty(${item.id}, 1)">
+              ${qty > 0 ? `Added (${qty}) +` : "+ Add"}
+            </button>
+            ${specials.length > 1 ? `<div class="sp-dots">${dotsHtml}</div>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function stepSlide(delta) {
+    const specials = getActiveSpecials();
+    if (!specials.length) return;
+    specialSlideIndex = (specialSlideIndex + delta + specials.length) % specials.length;
+    renderSpecialsCarousel(specials);
+  }
+
+  function goToSlide(idx) {
+    specialSlideIndex = idx;
+    renderSpecialsCarousel(getActiveSpecials());
+  }
+
+  function renderFeedbackHtml() {
+    return `
+      <div class="feedback-card">
+        <h3 style="margin:0 0 6px;">Rate Your Experience</h3>
+        <p style="font-size:0.82rem; color:#6b7280; margin:0 0 8px;">Good, Average, or Poor — your suggestion helps us improve.</p>
+        <div class="rating-row">
+          <button type="button" class="rate-btn ${selectedRating === "Good" ? "selected" : ""}" onclick="pickRating('Good')">😊 Good</button>
+          <button type="button" class="rate-btn ${selectedRating === "Average" ? "selected" : ""}" onclick="pickRating('Average')">😐 Average</button>
+          <button type="button" class="rate-btn ${selectedRating === "Poor" ? "selected" : ""}" onclick="pickRating('Poor')">😞 Poor</button>
+        </div>
+        <input type="text" class="fb-input" id="fbComment" placeholder="Any suggestion? (e.g., more spicy, hot tea)" />
+        <button type="button" class="fb-submit" onclick="submitFeedback()">Send Feedback</button>
+      </div>
+    `;
+  }
+
+  function pickRating(val) {
+    selectedRating = val;
+    renderView();
+  }
+
+  function submitFeedback() {
+    const comment = (document.getElementById("fbComment")?.value || "").trim();
+    if (!selectedRating && !comment) {
+      alert("Please select Good / Average / Poor or write a suggestion.");
+      return;
+    }
+    reviewsRef.push({
+      table: currentTable,
+      rating: selectedRating || "Not Rated",
+      comment,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      createdAt: Date.now()
+    });
+    selectedRating = "";
+    alert("Thanks for your feedback!");
+    renderView();
+  }
+
+  function renderBillScreen(tState) {
+    const container = document.getElementById("mainContent");
+    const linesHtml = (tState.items || []).map(i =>
+      `<div class="bill-line"><span>${i.qty} x ${i.name}</span><strong>₹${i.subtotal}</strong></div>`
+    ).join("");
+
+    container.innerHTML = `
+      <div class="bill-card">
+        <div class="alert-unpaid">
+          Table ${currentTable} has an open bill of <strong>₹${tState.total}</strong>. Want more items? Tap below to add to this bill, or pay at counter/UPI and ask owner to mark Paid.
+        </div>
+        <h2 style="margin:0 0 10px;">Table ${currentTable} Running Bill</h2>
+        ${linesHtml}
+        <div class="bill-total">
+          <span>Total Bill</span>
+          <span style="color:#059669;">₹${tState.total}</span>
+        </div>
+
+        <button class="order-more-btn" onclick="openOrderMore()">
+          + Order More Items (Add to This Bill)
+        </button>
+
+        <p style="font-size:0.8rem; color:#6b7280; margin-top:10px; text-align:center;">
+          Payment ayyaka owner dashboard lo Table ${currentTable} ni <b>Mark Paid & Clear</b> chestaru.
+        </p>
+      </div>
+      ${renderFeedbackHtml()}
+    `;
+  }
+
+  function renderMenuScreen() {
+    const container = document.getElementById("mainContent");
+    container.innerHTML = `<div id="specialsHost"></div>`;
+    renderSpecialsCarousel(getActiveSpecials());
+
+    const categories = ["Beverages", "Tiffins"];
+    categories.forEach(cat => {
+      const items = menu.filter(item => item.category === cat);
+      if (items.length > 0) {
+        const title = document.createElement("div");
+        title.className = "section-title";
+        title.textContent = cat;
+        container.appendChild(title);
+        items.forEach(item => container.appendChild(createItemCard(item)));
+      }
+    });
+
+    const fbWrapper = document.createElement("div");
+    fbWrapper.innerHTML = renderFeedbackHtml();
+    container.appendChild(fbWrapper.firstElementChild);
+  }
+
+  function createItemCard(item) {
+    const card = document.createElement("div");
+    card.className = `item-card ${item.available ? "" : "sold-out"}`;
+    const qty = cart[item.id] || 0;
+
+    card.innerHTML = `
+      <div class="item-left">
+        ${renderMediaHtml(item, "item-thumb")}
+        <div class="item-info">
+          <h3>${item.name} ${item.special ? '<span class="badge-special">Special</span>' : ''}</h3>
+          <div class="item-price">₹${item.price}</div>
+        </div>
+      </div>
+      <div>
+        ${item.available ? `
+          <div class="qty-controls">
+            ${qty > 0 ? `<button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button><span class="qty-count">${qty}</span>` : ""}
+            <button class="qty-btn add" onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+        ` : `<span class="sold-out-tag">Sold Out</span>`}
+      </div>
+    `;
+    return card;
+  }
+
+  function updateQty(id, change) {
+    cart[id] = (cart[id] || 0) + change;
+    if (cart[id] <= 0) delete cart[id];
+    renderMenuScreen();
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let totalItems = 0;
+    let totalAmount = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = menu.find(m => String(m.id) === String(id));
+      if (item && item.available) {
+        totalItems += qty;
+        totalAmount += item.price * qty;
+      }
+    }
+    document.getElementById("itemCount").textContent = `${totalItems} item${totalItems !== 1 ? "s" : ""}`;
+    document.getElementById("totalAmount").textContent = totalAmount;
+    document.getElementById("orderBtn").disabled = totalItems === 0;
+  }
+
+  function getTimeSlotLabel(hour) {
+    if (hour >= 6 && hour < 10) return "6 AM - 10 AM";
+    if (hour >= 10 && hour < 14) return "10 AM - 2 PM";
+    if (hour >= 14 && hour < 18) return "2 PM - 6 PM";
+    if (hour >= 18 && hour < 22) return "6 PM - 10 PM";
+    return "Other Hours";
+  }
+
+  function sendWhatsAppOrder() {
+    const existing = getTableState(currentTable);
+    const isAddOn = existing.status === "unpaid" && existing.total > 0;
+    const nextOrderCount = isAddOn ? (existing.orderCount || 1) + 1 : 1;
+    const mergedItems = isAddOn && Array.isArray(existing.items) ? [...existing.items] : [];
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const todayKey = getLocalDateKey(now);
+    const monthKey = getLocalMonthKey(now);
+
+    let orderTotal = 0;
+    const kitchenLines = [];
+    const orderedBatch = [];
+
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = menu.find(m => String(m.id) === String(id));
+      if (item && item.available) {
+        const sub = item.price * qty;
+        orderTotal += sub;
+        kitchenLines.push(`• *${qty}x ${item.name}*`);
+        orderedBatch.push({ name: item.name, qty, revenue: sub });
+
+        const found = mergedItems.find(x => x.name === item.name);
+        if (found) {
+          found.qty += qty;
+          found.subtotal += sub;
+        } else {
+          mergedItems.push({ name: item.name, qty, subtotal: sub });
+        }
+      }
+    }
+
+    const combinedBill = mergedItems.reduce((sum, x) => sum + x.subtotal, 0);
+    const headerTag = isAddOn
+      ? `➕ *T${currentTable} | ADD-ON #${nextOrderCount}* (${timeStr})`
+      : `🆕 *T${currentTable} | NEW ORDER* (${timeStr})`;
+
+    const lines = [
+      headerTag,
+      `--------------------`,
+      ...kitchenLines,
+      `--------------------`,
+      `This Order: ₹${orderTotal}`,
+      `*Total Table Bill: ₹${combinedBill}*`
+    ];
+
+    const prevKitchenItems = existing.kitchenStatus === "pending" && Array.isArray(existing.kitchenItems)
+      ? [...existing.kitchenItems]
+      : [];
+    orderedBatch.forEach(b => {
+      const kFound = prevKitchenItems.find(k => k.name === b.name);
+      if (kFound) kFound.qty += b.qty;
+      else prevKitchenItems.push({ name: b.name, qty: b.qty });
+    });
+
+    tablesRef.child(`table_${currentTable}`).set({
+      status: "unpaid",
+      items: mergedItems,
+      total: combinedBill,
+      orderCount: nextOrderCount,
+      firstOrderAt: isAddOn ? (existing.firstOrderAt || Date.now()) : Date.now(),
+      lastOrderTime: timeStr,
+      kitchenStatus: "pending",
+      kitchenItems: prevKitchenItems,
+      kitchenUpdatedAt: Date.now(),
+      updatedAt: Date.now()
+    });
+
+    const slot = getTimeSlotLabel(now.getHours());
+
+    // Save into calendar month bucket -> days -> todayKey
+    monthlyStatsRef.child(`${monthKey}/days/${todayKey}`).transaction((curr) => {
+      const s = curr || { dateKey: todayKey, totalRevenue: 0, totalOrders: 0, itemCounts: {}, itemRevenues: {}, timeSlots: {} };
+      const itemCounts = { ...(s.itemCounts || {}) };
+      const itemRevenues = { ...(s.itemRevenues || {}) };
+      orderedBatch.forEach(o => {
+        itemCounts[o.name] = (itemCounts[o.name] || 0) + o.qty;
+        itemRevenues[o.name] = (itemRevenues[o.name] || 0) + o.revenue;
+      });
+      const timeSlots = { ...(s.timeSlots || {}) };
+      timeSlots[slot] = (timeSlots[slot] || 0) + 1;
+
+      return {
+        dateKey: todayKey,
+        totalRevenue: (s.totalRevenue || 0) + orderTotal,
+        totalOrders: (s.totalOrders || 0) + 1,
+        itemCounts,
+        itemRevenues,
+        timeSlots,
+        updatedAt: Date.now()
+      };
+    }, (error, committed) => {
+      if (committed) pruneOldMonths();
+    });
+
+    cart = {};
+    forceMenuView = false;
+    const message = encodeURIComponent(lines.join("\n"));
+    window.open(`https://wa.me/${CAFE_WHATSAPP}?text=${message}`, "_blank");
+  }
+</script>
+</body>
+</html>

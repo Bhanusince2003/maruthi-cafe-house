@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maruthi Cafe House — Kitchen Orders</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #111827; color: #f9fafb; padding-bottom: 40px; }
+    header {
+      background: #1f2937;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f59e0b;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; color: #fff; }
+    .count-pill {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .container { max-width: 650px; margin: 0 auto; padding: 14px; }
+    .sub-note { font-size: 0.82rem; color: #9ca3af; margin: 0 0 14px; }
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 18px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-label.pending-lbl { color: #fbbf24; }
+    .section-label.served-lbl { color: #f87171; }
+
+    /* Pending Order Card */
+    .order-card {
+      background: #1f2937;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .table-tag {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+    .addon-tag {
+      background: #2563eb;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .time-tag { font-size: 0.82rem; color: #d1d5db; font-weight: 700; }
+
+    /* Previous Served Items inside Add-on Card */
+    .prev-served-box {
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .prev-served-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fca5a5;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .prev-item-line {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fecaca;
+      padding: 2px 0;
+    }
+
+    /* New Items to Prepare Box */
+    .items-box {
+      background: #111827;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .new-prep-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fbbf24;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .item-line {
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 4px 0;
+      border-bottom: 1px dashed #374151;
+      color: #fff;
+    }
+    .item-line:last-child { border-bottom: none; }
+    .served-btn {
+      width: 100%;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Recently Served Red Card */
+    .served-card {
+      background: #450a0a;
+      border: 2px solid #ef4444;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .served-table-tag {
+      background: #ef4444;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .served-status-badge {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #f87171;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .served-items-box {
+      background: rgba(17, 24, 39, 0.72);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 8px 0 10px;
+    }
+    .served-item-line {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fecaca;
+      padding: 3px 0;
+    }
+    .served-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .undo-btn {
+      background: #f59e0b;
+      color: #111827;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .dismiss-btn {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid #dc2626;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      background: #1f2937;
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      color: #10b981;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Kitchen Live Orders</h1>
+  <span class="count-pill" id="pendingCount">0 Pending</span>
+</header>
+
+<div class="container">
+  <p class="sub-note">Add-on orders show already-served items in red above the new items to prepare. Last 15 served orders stay red below.</p>
+
+  <div class="section-label pending-lbl">
+    <span>Pending Orders (Prepare Now)</span>
+  </div>
+  <div id="kitchenQueue"><div class="empty-box">Loading live kitchen queue...</div></div>
+
+  <div class="section-label served-lbl">
+    <span>Recently Served (Last 15 · Red Alert)</span>
+    <span id="servedCountText" style="font-size:0.78rem; color:#fca5a5;">0 / 15</span>
+  </div>
+  <div id="recentlyServedList"></div>
+</div>
+
+<script>
+  const TOTAL_TABLES = 10;
+  const MAX_RECENT_SERVED = 15;
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAbrCHfsGdcc9K-MHOFug8riyf0Dznmcbc",
+    authDomain: "cafe-menu-live.firebaseapp.com",
+    databaseURL: "https://cafe-menu-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "cafe-menu-live",
+    storageBucket: "cafe-menu-live.firebasestorage.app",
+    messagingSenderId: "1025394575662",
+    appId: "1:1025394575662:web:0a562317a446a6a333d2bf",
+    measurementId: "G-NJ12G5JYTB"
+  };
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db = firebase.database();
+  const tablesRef = db.ref("cafeTables");
+  const recentServedRef = db.ref("cafeRecentServed");
+
+  let latestTablesData = {};
+  let recentServedList = [];
+
+  tablesRef.on("value", (snap) => {
+    latestTablesData = snap.val() || {};
+    renderKitchenQueue();
+  });
+
+  recentServedRef.on("value", (snap) => {
+    const raw = snap.val() || {};
+    recentServedList = Object.entries(raw)
+      .map(([key, val]) => ({ key, ...val }))
+      .sort((a, b) => (b.servedAt || 0) - (a.servedAt || 0))
+      .slice(0, MAX_RECENT_SERVED);
+    renderRecentlyServed();
+  });
+
+  function getAlreadyServedItemsForTable(state) {
+    const allItems = Array.isArray(state.items) ? state.items : [];
+    const pendingItems = Array.isArray(state.kitchenItems) ? state.kitchenItems : [];
+    const pendingMap = {};
+    pendingItems.forEach(p => {
+      pendingMap[p.name] = (pendingMap[p.name] || 0) + p.qty;
+    });
+
+    const alreadyServed = [];
+    allItems.forEach(item => {
+      const pendQty = pendingMap[item.name] || 0;
+      const servedQty = item.qty - pendQty;
+      if (servedQty > 0) {
+        alreadyServed.push({ name: item.name, qty: servedQty });
+      }
+    });
+    return alreadyServed;
+  }
+
+  function renderKitchenQueue() {
+    const host = document.getElementById("kitchenQueue");
+    const badge = document.getElementById("pendingCount");
+    const queue = [];
+
+    for (let t = 1; t <= TOTAL_TABLES; t++) {
+      const state = latestTablesData[`table_${t}`];
+      if (state && state.kitchenStatus === "pending" && Array.isArray(state.kitchenItems) && state.kitchenItems.length > 0) {
+        queue.push({
+          table: t,
+          items: state.kitchenItems,
+          alreadyServed: getAlreadyServedItemsForTable(state),
+          orderCount: state.orderCount || 1,
+          lastOrderTime: state.lastOrderTime || "",
+          sortTime: state.kitchenUpdatedAt || state.updatedAt || 0
+        });
+      }
+    }
+
+    queue.sort((a, b) => a.sortTime - b.sortTime);
+    badge.textContent = `${queue.length} Pending`;
+
+    if (!queue.length) {
+      host.innerHTML = `<div class="empty-box">No pending orders right now!</div>`;
+      return;
+    }
+
+    host.innerHTML = queue.map((ord, idx) => {
+      const prevServedHtml = ord.alreadyServed.length > 0
+        ? `
+          <div class="prev-served-box">
+            <div class="prev-served-title">Already Served on Table ${ord.table} (Do Not Re-make)</div>
+            ${ord.alreadyServed.map(p => `<div class="prev-item-line">✓ ${p.qty} x ${p.name}</div>`).join("")}
+          </div>
+        `
+        : "";
+
+      const itemsHtml = ord.items.map(i =>
+        `<div class="item-line">${i.qty} x ${i.name}</div>`
+      ).join("");
+
+      const addOnHtml = ord.orderCount > 1
+        ? `<span class="addon-tag">ADD-ON #${ord.orderCount}</span>`
+        : "";
+
+      return `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <span class="table-tag">#${idx + 1} · Table ${ord.table}</span>
+              ${addOnHtml}
+            </div>
+            <span class="time-tag">${ord.lastOrderTime}</span>
+          </div>
+          ${prevServedHtml}
+          <div class="items-box">
+            <div class="new-prep-title">Prepare Now</div>
+            ${itemsHtml}
+          </div>
+          <button type="button" class="served-btn" onclick="markOrderServed(${ord.table})">
+            ✓ Mark Served (Turn Red Below)
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function trimRecentServedToLimit() {
+    recentServedRef.once("value", (snap) => {
+      const raw = snap.val() || {};
+      const entries = Object.entries(raw)
+        .map(([key, val]) => ({ key, servedAt: val?.servedAt || 0 }))
+        .sort((a, b) => b.servedAt - a.servedAt);
+
+      if (entries.length > MAX_RECENT_SERVED) {
+        const toRemove = entries.slice(MAX_RECENT_SERVED);
+        toRemove.forEach(item => {
+          recentServedRef.child(item.key).remove();
+        });
+      }
+    });
+  }
+
+  function markOrderServed(tNum) {
+    const state = latestTablesData[`table_${tNum}`];
+    if (!state || !Array.isArray(state.kitchenItems) || !state.kitchenItems.length) return;
+
+    const now = new Date();
+    const servedTimeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    recentServedRef.push({
+      table: tNum,
+      items: state.kitchenItems.map(i => ({ name: i.name, qty: i.qty })),
+      orderCount: state.orderCount || 1,
+      orderedAt: state.lastOrderTime || "",
+      servedTime: servedTimeStr,
+      servedAt: Date.now()
+    }).then(() => {
+      trimRecentServedToLimit();
+    });
+
+    tablesRef.child(`table_${tNum}`).update({
+      kitchenStatus: "served",
+      kitchenItems: []
+    });
+  }
+
+  function undoServed(servedKey) {
+    const target = recentServedList.find(x => x.key === servedKey);
+    if (!target || !Array.isArray(target.items) || !target.items.length) return;
+
+    const tNum = target.table;
+    const currentTableState = latestTablesData[`table_${tNum}`] || {};
+    const existingPending = currentTableState.kitchenStatus === "pending" && Array.isArray(currentTableState.kitchenItems)
+      ? [...currentTableState.kitchenItems]
+      : [];
+
+    target.items.forEach(item => {
+      const found = existingPending.find(p => p.name === item.name);
+      if (found) found.qty += item.qty;
+      else existingPending.push({ name: item.name, qty: item.qty });
+    });
+
+    tablesRef.child(`table_${tNum}`).update({
+      kitchenStatus: "pending",
+      kitchenItems: existingPending,
+      kitchenUpdatedAt: Date.now()
+    });
+
+    recentServedRef.child(servedKey).remove();
+  }
+
+  function dismissServed(servedKey) {
+    recentServedRef.child(servedKey).remove();
+  }
+
+  function renderRecentlyServed() {
+    const host = document.getElementById("recentlyServedList");
+    const countEl = document.getElementById("servedCountText");
+    countEl.textContent = `${recentServedList.length} / ${MAX_RECENT_SERVED}`;
+
+    if (!recentServedList.length) {
+      host.innerHTML = `<div style="font-size:0.84rem; color:#9ca3af; padding:6px 0;">No recently served orders in red list.</div>`;
+      return;
+    }
+
+    host.innerHTML = recentServedList.map((entry) => {
+      const itemsHtml = (entry.items || []).map(i =>
+        `<div class="served-item-line">${i.qty} x ${i.name}</div>`
+      ).join("");
+
+      const addOnHtml = entry.orderCount > 1
+        ? `<span class="served-status-badge">ADD-ON #${entry.orderCount}</span>`
+        : `<span class="served-status-badge">SERVED</span>`;
+
+      return `
+        <div class="served-card">
+          <div class="order-top" style="margin-bottom:4px;">
+            <div>
+              <span class="served-table-tag">Table ${entry.table}</span>
+              ${addOnHtml}
+            </div>
+            <span class="time-tag">Served ${entry.servedTime || ""}</span>
+          </div>
+          <div class="served-items-box">${itemsHtml}</div>
+          <div class="served-actions">
+            <button type="button" class="undo-btn" onclick="undoServed('${entry.key}')">
+              ↩ Mistake? Move Back to Pending
+            </button>
+            <button type="button" class="dismiss-btn" onclick="dismissServed('${entry.key}')">
+              Clear
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+</script>
+</body>
+</html>

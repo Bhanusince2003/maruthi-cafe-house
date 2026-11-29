@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard & Menu</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111; padding-bottom: 30px; }
+    header { background: #111827; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
+    header h1 { margin: 0 0 10px; font-size: 1.15rem; text-align: center; }
+    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 650px; margin: 0 auto; }
+    .tab-btn { background: #1f2937; color: #d1d5db; border: 1px solid #374151; padding: 9px 6px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .tab-btn.active { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    .container { max-width: 650px; margin: 0 auto; padding: 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* Calendar Month Banner */
+    .month-banner {
+      background: linear-gradient(135deg, #111827, #1f2937);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border-left: 5px solid #f59e0b;
+    }
+    .month-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .month-chip {
+      background: #f59e0b;
+      color: #111827;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .month-selector-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .month-pill {
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .month-pill.active {
+      background: #f59e0b;
+      color: #111827;
+      border-color: #f59e0b;
+      font-weight: 800;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .month-box {
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 9px;
+      text-align: center;
+    }
+    .month-val { font-size: 1.15rem; font-weight: 800; color: #fbbf24; }
+    .month-lbl { font-size: 0.72rem; color: #d1d5db; margin-top: 2px; }
+
+    /* Date Selector Pills Inside Selected Month */
+    .date-pills-wrap {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+    .date-pill {
+      flex-shrink: 0;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 9px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-align: center;
+      min-width: 72px;
+    }
+    .date-pill.active {
+      background: #111827;
+      color: #fbbf24;
+      border-color: #111827;
+      font-weight: 800;
+    }
+    .date-pill .dp-day { font-size: 0.82rem; font-weight: 800; display: block; }
+    .date-pill .dp-amt { font-size: 0.72rem; opacity: 0.85; display: block; margin-top: 2px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; color: #059669; }
+    .stat-lbl { font-size: 0.75rem; color: #6b7280; margin-top: 2px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
+    .bar-track { background: #e5e7eb; height: 10px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.25s ease; }
+    .bar-fill.amber { background: #f59e0b; }
+    .bar-fill.green { background: #10b981; }
+    .bar-fill.red { background: #ef4444; }
+    .soldout-note { font-size: 0.78rem; color: #b45309; background: #fef3c7; padding: 3px 7px; border-radius: 5px; display: inline-block; margin-top: 4px; font-weight: 600; }
+
+    /* Unpaid Bills Queue in Owner Console */
+    .queue-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .queue-count-pill { background: #fee2e2; color: #991b1b; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; }
+    .queue-card {
+      border: 2px solid #ef4444;
+      background: #fef2f2;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .queue-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .queue-table-badge { background: #111827; color: #fbbf24; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.92rem; }
+    .queue-addon-tag { background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 0.74rem; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+    .queue-items { background: #fff; border-radius: 8px; padding: 8px 10px; border: 1px solid #fecaca; margin-bottom: 8px; }
+    .queue-item-line { display: flex; justify-content: space-between; font-size: 0.92rem; padding: 3px 0; font-weight: 600; }
+    .queue-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .queue-paid-btn { background: #10b981; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+
+    .tables-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .t-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #fff; }
+    .t-box.unpaid { border-color: #fca5a5; background: #fef2f2; }
+    .t-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+    .paid-btn { width: 100%; margin-top: 8px; background: #10b981; color: #fff; border: none; padding: 7px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .add-form { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+    .add-form input, .add-form select { padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; }
+    .span-2 { grid-column: span 2; }
+    .img-upload-box { border: 1px dashed #9ca3af; border-radius: 8px; padding: 10px; background: #f9fafb; }
+    .preview-mini { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; margin-top: 8px; border: 1px solid #d1d5db; }
+    .btn-primary { grid-column: span 2; background: #2563eb; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .menu-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5e7eb; gap: 8px; }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .admin-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #e5e7eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .photo-btn { background: #e0e7ff; color: #1d4ed8; border: none; border-radius: 6px; padding: 6px 8px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .toggle-btn { padding: 7px 10px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
+    .in-stock { background: #d1fae5; color: #065f46; }
+    .out-stock { background: #fee2e2; color: #991b1b; }
+    .star-btn { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 6px 8px; cursor: pointer; font-size: 0.88rem; }
+    .star-btn.active { background: #fef3c7; border-color: #f59e0b; }
+    .del-btn { background: none; border: none; color: #9ca3af; font-size: 1.05rem; cursor: pointer; padding: 4px; }
+    .chart-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-bottom: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    /* Reviews Controls & Cards */
+    .reviews-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: #111827;
+      color: #fbbf24;
+      border-color: #111827;
+    }
+    .scope-toggle {
+      display: flex;
+      background: #e5e7eb;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .scope-btn {
+      border: none;
+      background: transparent;
+      color: #374151;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: #fff;
+      color: #111827;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .review-item { padding: 10px 12px; border-radius: 8px; background: #f9fafb; border: 1px solid #e5e7eb; margin-bottom: 8px; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .review-meta-right { display: flex; align-items: center; gap: 8px; }
+    .review-del-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .badge-good { color: #065f46; background: #d1fae5; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-avg { color: #92400e; background: #fef3c7; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-poor { color: #991b1b; background: #fee2e2; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    #loginScreen { max-width: 340px; margin: 80px auto; background: #fff; padding: 24px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    #loginScreen input { width: 100%; padding: 12px; font-size: 1.2rem; text-align: center; letter-spacing: 6px; margin: 12px 0; border: 1px solid #ccc; border-radius: 8px; }
+    .sync-status { font-size: 0.78rem; color: #6b7280; margin-top: 10px; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div id="loginScreen">
+  <h2>Owner Login</h2>
+  <p style="color:#6b7280; font-size:0.9rem;">Enter your 6-digit Owner PIN</p>
+  <input type="password" id="pinInput" maxlength="6" placeholder="••••••" onkeydown="if(event.key==='Enter') checkPin()" />
+  <button class="btn-primary" style="width:100%;" onclick="checkPin()">Unlock Dashboard</button>
+  <div class="sync-status" id="syncStatus">Connecting to database...</div>
+</div>
+
+<div id="adminPanel" style="display:none;">
+  <header>
+    <h1>Cafe Owner Console</h1>
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabBtn-live" onclick="switchTab('live')">Live & Menu</button>
+      <button class="tab-btn" id="tabBtn-sales" onclick="switchTab('sales')">Sales</button>
+      <button class="tab-btn" id="tabBtn-reviews" onclick="switchTab('reviews')">Reviews</button>
+    </div>
+  </header>
+
+  <div class="container" id="view-live">
+    <div class="card">
+      <div class="queue-header-bar">
+        <h3 style="margin:0;">Unpaid Table Bills (Counter Collection)</h3>
+        <span class="queue-count-pill" id="activeQueueCount">0 Unpaid</span>
+      </div>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:-4px;">
+        Only Owner can close bills here. Tap <b>Mark Paid & Clear</b> after customer pays.
+      </p>
+      <div id="activeOrdersQueue"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">All Tables Overview (1 - 10)</h3>
+      <div class="tables-grid" id="tablesGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">+ Add New / Daily Item</h3>
+      <div class="add-form">
+        <input type="text" id="newName" placeholder="Item name (e.g. Punugulu)" />
+        <input type="number" id="newPrice" placeholder="₹ Price" />
+        <select id="newCategory" class="span-2">
+          <option value="Beverages">Beverages (Tea/Coffee)</option>
+          <option value="Tiffins">Tiffins / Snacks</option>
+        </select>
+        <div class="img-upload-box span-2">
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Item Photo (Upload or Paste Image Link)</div>
+          <input type="file" id="newImageFile" accept="image/*" onchange="handleNewImageFile(event)" />
+          <input type="text" id="newImageUrl" placeholder="Or paste image URL (https://...)" style="margin-top:8px; width:100%;" oninput="handleNewImageUrl(this.value)" />
+          <div id="newImagePreviewWrap"></div>
+        </div>
+        <button class="btn-primary" onclick="addItem()">Add to Menu</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Manage Today's Availability & Photos</h3>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:-6px;">Tap <b>Photo</b> to add/change image on any item. Tap ⭐ for <b>Today's Special</b>.</p>
+      <input type="file" id="editRowImageFile" accept="image/*" style="display:none;" onchange="handleEditRowImage(event)" />
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <div class="container" id="view-sales" style="display:none;">
+    <div class="month-banner">
+      <div class="month-banner-top">
+        <strong style="font-size:0.95rem;" id="selectedMonthHeading">Monthly Summary</strong>
+        <span class="month-chip" id="monthRetentionChip">Calendar Month</span>
+      </div>
+      <div class="month-selector-row" id="monthSelectorBar"></div>
+      <div class="month-grid">
+        <div class="month-box">
+          <div class="month-val">₹<span id="monthRevenue">0</span></div>
+          <div class="month-lbl">Month Sales</div>
+        </div>
+        <div class="month-box">
+          <div class="month-val" style="color:#60a5fa;"><span id="monthOrders">0</span></div>
+          <div class="month-lbl">Month Orders</div>
+        </div>
+        <div class="month-box">
+          <div class="month-val" style="color:#34d399;">₹<span id="monthDailyAvg">0</span></div>
+          <div class="month-lbl">Avg / Active Day</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Daily Sales (Resets at 12:00 AM)</h3>
+        <span style="font-size:0.78rem; font-weight:700; color:#2563eb;" id="selectedDateLabel">Today</span>
+      </div>
+      <div class="date-pills-wrap" id="dateSelectorBar"></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val">₹<span id="statRevenue">0</span></div>
+          <div class="stat-lbl">Day Sales</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#2563eb;"><span id="statOrders">0</span></div>
+          <div class="stat-lbl">Orders</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#d97706;">₹<span id="statAvgTicket">0</span></div>
+          <div class="stat-lbl">Avg / Order</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Item-Wise Sales (<span id="itemCardDateTag">Today</span>)</h3>
+      <div id="itemBarsList"><span style="font-size:0.82rem; color:#6b7280;">No sales data for this date.</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Time-Slot Demand (<span id="slotCardDateTag">Today</span>)</h3>
+      <div id="slotBarsList"><span style="font-size:0.82rem; color:#6b7280;">No slot data for this date.</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Sold-Out Timings (<span id="soldOutCardDateTag">Today</span>)</h3>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:-6px;">Tracks items that sold out before 10:00 PM on the selected date.</p>
+      <div id="soldOutLogList"><span style="font-size:0.82rem; color:#6b7280;">No sold-out items recorded on this date.</span></div>
+    </div>
+  </div>
+
+  <div class="container" id="view-reviews" style="display:none;">
+    <div class="card">
+      <h3 style="margin-top:0;">Rating Breakdown (Good / Average / Poor)</h3>
+      <div class="chart-wrap" id="ratingChartArea"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Customer Suggestions & Feedback</h3>
+      <div class="reviews-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" id="revFilter-All" onclick="setReviewFilter('All')">All</button>
+          <button type="button" class="filter-pill" id="revFilter-Good" onclick="setReviewFilter('Good')">😊 Good</button>
+          <button type="button" class="filter-pill" id="revFilter-Average" onclick="setReviewFilter('Average')">😐 Average</button>
+          <button type="button" class="filter-pill" id="revFilter-Poor" onclick="setReviewFilter('Poor')">😞 Poor</button>
+        </div>
+        <div class="scope-toggle">
+          <button type="button" class="scope-btn active" id="revScope-today" onclick="setReviewScope('today')">Today</button>
+          <button type="button" class="scope-btn" id="revScope-all" onclick="setReviewScope('all')">All Days</button>
+        </div>
+      </div>
+      <div id="reviewsList"><span style="font-size:0.82rem; color:#6b7280;">No feedback yet.</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const OWNER_PIN = "250203";
+  const TOTAL_TABLES = 10;
+  const CAFE_CLOSE_HOUR = 22;
+  const MAX_HISTORY_MONTHS = 3;
+  const REVIEW_RETENTION_DAYS = 30;
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAbrCHfsGdcc9K-MHOFug8riyf0Dznmcbc",
+    authDomain: "cafe-menu-live.firebaseapp.com",
+    databaseURL: "https://cafe-menu-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "cafe-menu-live",
+    storageBucket: "cafe-menu-live.firebasestorage.app",
+    messagingSenderId: "1025394575662",
+    appId: "1:1025394575662:web:0a562317a446a6a333d2bf",
+    measurementId: "G-NJ12G5JYTB"
+  };
+
+  const DEFAULT_MENU = [
+    { id: 1, name: "Tea", price: 10, category: "Beverages", available: true, special: false, image: "" },
+    { id: 2, name: "Coffee", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 3, name: "Boost", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 4, name: "Horlicks", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 5, name: "Allam Tea", price: 20, category: "Beverages", available: true, special: true, image: "" },
+    { id: 6, name: "Sonti Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 7, name: "Black Coffee", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 8, name: "Green Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 9, name: "Lemon Tea", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 10, name: "Milk", price: 20, category: "Beverages", available: true, special: false, image: "" },
+    { id: 11, name: "Bonda Bajji", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 12, name: "Gare", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 13, name: "Vada", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 14, name: "Cutting Bajji", price: 20, category: "Tiffins", available: true, special: false, image: "" },
+    { id: 15, name: "Egg Bajji", price: 20, category: "Tiffins", available: true, special: true, image: "" }
+  ];
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db = firebase.database();
+  const menuRef = db.ref("cafeMenu");
+  const tablesRef = db.ref("cafeTables");
+  const monthlyStatsRef = db.ref("cafeMonthlyStats");
+  const soldOutHistoryRef = db.ref("cafeSoldOutHistory");
+  const reviewsRef = db.ref("cafeReviews");
+
+  let activeTab = "live";
+  let menu = DEFAULT_MENU;
+  let tablesData = {};
+  let monthlyStatsMap = {};
+  let selectedMonthKey = getLocalMonthKey(new Date());
+  let selectedDateKey = getLocalDateKey(new Date());
+  let soldOutHistoryList = [];
+  let latestReviews = [];
+  let reviewRatingFilter = "All";
+  let reviewScope = "today";
+  let draftNewImage = "";
+  let editingImageItemId = null;
+
+  let lastCheckedTodayKey = getLocalDateKey(new Date());
+  setInterval(() => {
+    const now = new Date();
+    const nowKey = getLocalDateKey(now);
+    const nowMonthKey = getLocalMonthKey(now);
+    if (nowKey !== lastCheckedTodayKey) {
+      if (selectedDateKey === lastCheckedTodayKey) {
+        selectedDateKey = nowKey;
+      }
+      selectedMonthKey = nowMonthKey;
+      lastCheckedTodayKey = nowKey;
+      if (isUnlocked()) {
+        renderSalesTab();
+        renderReviewsTab();
+      }
+    }
+  }, 30000);
+
+  db.ref(".info/connected").on("value", (snap) => {
+    const statusEl = document.getElementById("syncStatus");
+    if (!statusEl) return;
+    if (snap.val() === true) {
+      statusEl.textContent = "Live database connected";
+      statusEl.style.color = "#059669";
+    } else {
+      statusEl.textContent = "Checking network / database connection...";
+      statusEl.style.color = "#d97706";
+    }
+  });
+
+  menuRef.on("value", (snap) => {
+    const val = snap.val();
+    if (Array.isArray(val) && val.length > 0) menu = val;
+    else if (val && typeof val === "object") menu = Object.values(val);
+    else { menu = DEFAULT_MENU; menuRef.set(DEFAULT_MENU); }
+    if (isUnlocked()) {
+      renderAdminList();
+      renderSalesTab();
+    }
+  });
+
+  tablesRef.on("value", (snap) => {
+    tablesData = snap.val() || {};
+    if (isUnlocked()) {
+      renderActiveOrdersQueue();
+      renderTablesGrid();
+    }
+  });
+
+  monthlyStatsRef.on("value", (snap) => {
+    monthlyStatsMap = snap.val() || {};
+    pruneOldMonths();
+    if (isUnlocked()) renderSalesTab();
+  });
+
+  soldOutHistoryRef.on("value", (snap) => {
+    const raw = snap.val() || {};
+    soldOutHistoryList = Object.values(raw).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (isUnlocked()) renderSalesTab();
+  });
+
+  reviewsRef.on("value", (snap) => {
+    const raw = snap.val() || {};
+    latestReviews = Object.entries(raw)
+      .map(([key, val]) => ({ key, ...val }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    pruneOldReviews();
+    if (isUnlocked()) renderReviewsTab();
+  });
+
+  function getLocalDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getLocalMonthKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function formatMonthLabel(monthKey) {
+    const [y, m] = monthKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, 1);
+    return dt.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+  }
+
+  function formatDisplayDate(dateKey) {
+    const todayKey = getLocalDateKey(new Date());
+    const yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    const yestKey = getLocalDateKey(yest);
+
+    if (dateKey === todayKey) return "Today";
+    if (dateKey === yestKey) return "Yesterday";
+
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  }
+
+  function pruneOldMonths() {
+    const monthKeys = Object.keys(monthlyStatsMap).sort();
+    if (monthKeys.length > MAX_HISTORY_MONTHS) {
+      const toDelete = monthKeys.slice(0, monthKeys.length - MAX_HISTORY_MONTHS);
+      toDelete.forEach(mk => monthlyStatsRef.child(mk).remove());
+    }
+  }
+
+  function pruneOldReviews() {
+    const cutoffMs = REVIEW_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    latestReviews.forEach(r => {
+      if (r.createdAt && (now - r.createdAt) > cutoffMs) {
+        reviewsRef.child(r.key).remove();
+      }
+    });
+  }
+
+  function isUnlocked() {
+    return document.getElementById("adminPanel").style.display === "block";
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    ["live", "sales", "reviews"].forEach(t => {
+      document.getElementById(`tabBtn-${t}`).classList.toggle("active", t === tabName);
+      document.getElementById(`view-${t}`).style.display = t === tabName ? "block" : "none";
+    });
+    if (tabName === "sales") renderSalesTab();
+    if (tabName === "reviews") renderReviewsTab();
+  }
+
+  function checkPin() {
+    const entered = document.getElementById("pinInput").value.trim();
+    if (entered === OWNER_PIN) {
+      const now = new Date();
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      selectedMonthKey = getLocalMonthKey(now);
+      selectedDateKey = getLocalDateKey(now);
+      renderActiveOrdersQueue();
+      renderTablesGrid();
+      renderAdminList();
+      renderSalesTab();
+      renderReviewsTab();
+    } else {
+      alert("Wrong PIN! Please try again.");
+    }
+  }
+
+  function selectSalesMonth(monthKey) {
+    selectedMonthKey = monthKey;
+    const daysObj = monthlyStatsMap[monthKey]?.days || {};
+    const dayKeys = Object.keys(daysObj).sort((a, b) => b.localeCompare(a));
+    if (dayKeys.length > 0) {
+      selectedDateKey = dayKeys[0];
+    } else {
+      selectedDateKey = `${monthKey}-01`;
+    }
+    renderSalesTab();
+  }
+
+  function selectSalesDate(dateKey) {
+    selectedDateKey = dateKey;
+    renderSalesTab();
+  }
+
+  function setReviewFilter(ratingVal) {
+    reviewRatingFilter = ratingVal;
+    ["All", "Good", "Average", "Poor"].forEach(f => {
+      document.getElementById(`revFilter-${f}`)?.classList.toggle("active", f === ratingVal);
+    });
+    renderReviewsTab();
+  }
+
+  function setReviewScope(scopeVal) {
+    reviewScope = scopeVal;
+    document.getElementById("revScope-today")?.classList.toggle("active", scopeVal === "today");
+    document.getElementById("revScope-all")?.classList.toggle("active", scopeVal === "all");
+    renderReviewsTab();
+  }
+
+  function deleteReview(reviewKey) {
+    if (!reviewKey) return;
+    if (confirm("Delete this feedback entry?")) {
+      reviewsRef.child(reviewKey).remove();
+    }
+  }
+
+  function renderActiveOrdersQueue() {
+    const host = document.getElementById("activeOrdersQueue");
+    const badge = document.getElementById("activeQueueCount");
+    const activeList = [];
+
+    for (let t = 1; t <= TOTAL_TABLES; t++) {
+      const state = tablesData[`table_${t}`];
+      if (state && state.status === "unpaid" && state.total > 0) {
+        activeList.push({
+          table: t,
+          items: Array.isArray(state.items) ? state.items : [],
+          total: state.total,
+          orderCount: state.orderCount || 1,
+          lastOrderTime: state.lastOrderTime || "",
+          sortTime: state.firstOrderAt || state.updatedAt || 0
+        });
+      }
+    }
+
+    activeList.sort((a, b) => a.sortTime - b.sortTime);
+    badge.textContent = `${activeList.length} Unpaid`;
+
+    if (!activeList.length) {
+      host.innerHTML = `<div style="font-size:0.86rem; color:#059669; font-weight:600; padding:6px 0;">All clear! No unpaid bills pending.</div>`;
+      return;
+    }
+
+    host.innerHTML = activeList.map((ord, idx) => {
+      const itemsHtml = ord.items.map(i =>
+        `<div class="queue-item-line"><span>${i.qty} x ${i.name}</span><span>₹${i.subtotal}</span></div>`
+      ).join("");
+
+      const addOnBadge = ord.orderCount > 1
+        ? `<span class="queue-addon-tag">${ord.orderCount} orders combined</span>`
+        : "";
+
+      return `
+        <div class="queue-card">
+          <div class="queue-top">
+            <div>
+              <span class="queue-table-badge">#${idx + 1} · Table ${ord.table}</span>
+              ${addOnBadge}
+            </div>
+            <span style="font-size:0.78rem; color:#4b5563; font-weight:700;">${ord.lastOrderTime}</span>
+          </div>
+          <div class="queue-items">${itemsHtml}</div>
+          <div class="queue-bottom">
+            <div style="font-size:1.05rem; font-weight:800; color:#111827;">Total: ₹${ord.total}</div>
+            <button type="button" class="queue-paid-btn" onclick="markTablePaid(${ord.table})">✓ Mark Paid & Clear</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function compressImageToDataUrl(file, maxSize, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > h) {
+          if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+        } else {
+          if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleNewImageFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    compressImageToDataUrl(file, 640, 0.85, (dataUrl) => {
+      draftNewImage = dataUrl;
+      document.getElementById("newImageUrl").value = "";
+      document.getElementById("newImagePreviewWrap").innerHTML = `<img src="${dataUrl}" class="preview-mini" alt="Preview" />`;
+    });
+  }
+
+  function handleNewImageUrl(val) {
+    const trimmed = val.trim();
+    draftNewImage = trimmed;
+    document.getElementById("newImagePreviewWrap").innerHTML = trimmed
+      ? `<img src="${trimmed}" class="preview-mini" alt="Preview" onerror="this.style.display='none'" />`
+      : "";
+  }
+
+  function triggerRowImagePicker(itemId) {
+    editingImageItemId = itemId;
+    document.getElementById("editRowImageFile").value = "";
+    document.getElementById("editRowImageFile").click();
+  }
+
+  function handleEditRowImage(event) {
+    const file = event.target.files?.[0];
+    if (!file || editingImageItemId === null) return;
+    const targetId = editingImageItemId;
+    compressImageToDataUrl(file, 640, 0.85, (dataUrl) => {
+      const item = menu.find(m => String(m.id) === String(targetId));
+      if (item) {
+        item.image = dataUrl;
+        menuRef.set(menu);
+      }
+      editingImageItemId = null;
+    });
+  }
+
+  function formatTime12h(dateObj) {
+    return dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function toggleAvailable(id) {
+    const item = menu.find(m => String(m.id) === String(id));
+    if (!item) return;
+
+    const nextAvailable = !item.available;
+    item.available = nextAvailable;
+
+    if (!nextAvailable) {
+      const now = new Date();
+      const totalMinsNow = now.getHours() * 60 + now.getMinutes();
+      const closeMins = CAFE_CLOSE_HOUR * 60;
+      const diffMins = Math.max(0, closeMins - totalMinsNow);
+      const hrsLeft = Math.floor(diffMins / 60);
+      const minsLeft = diffMins % 60;
+      const beforeCloseText = diffMins > 0
+        ? `${hrsLeft > 0 ? `${hrsLeft}h ` : ""}${minsLeft}m before 10:00 PM`
+        : "At/After 10:00 PM";
+
+      soldOutHistoryRef.push({
+        name: item.name,
+        dateKey: getLocalDateKey(now),
+        soldOutAt: formatTime12h(now),
+        beforeCloseText,
+        updatedAt: Date.now()
+      });
+    }
+
+    menuRef.set(menu);
+  }
+
+  function toggleSpecial(id) {
+    const item = menu.find(m => String(m.id) === String(id));
+    if (item) {
+      item.special = !item.special;
+      menuRef.set(menu);
+    }
+  }
+
+  function addItem() {
+    const name = document.getElementById("newName").value.trim();
+    const price = parseInt(document.getElementById("newPrice").value);
+    const category = document.getElementById("newCategory").value;
+
+    if (!name || isNaN(price)) {
+      alert("Please enter both item name and price.");
+      return;
+    }
+
+    menu.push({
+      id: Date.now(),
+      name,
+      price,
+      category,
+      available: true,
+      special: false,
+      image: draftNewImage || ""
+    });
+
+    document.getElementById("newName").value = "";
+    document.getElementById("newPrice").value = "";
+    document.getElementById("newImageUrl").value = "";
+    document.getElementById("newImageFile").value = "";
+    document.getElementById("newImagePreviewWrap").innerHTML = "";
+    draftNewImage = "";
+    menuRef.set(menu);
+  }
+
+  function deleteItem(id) {
+    if (confirm("Remove this item completely?")) {
+      menu = menu.filter(m => String(m.id) !== String(id));
+      menuRef.set(menu);
+    }
+  }
+
+  function renderTablesGrid() {
+    const grid = document.getElementById("tablesGrid");
+    grid.innerHTML = "";
+
+    for (let t = 1; t <= TOTAL_TABLES; t++) {
+      const state = tablesData[`table_${t}`] || { status: "free", total: 0 };
+      const isUnpaid = state.status === "unpaid" && state.total > 0;
+
+      const box = document.createElement("div");
+      box.className = `t-box ${isUnpaid ? "unpaid" : ""}`;
+      box.innerHTML = `
+        <div class="t-header">
+          <span>Table ${t}</span>
+          <span style="font-size:0.78rem; color:${isUnpaid ? "#dc2626" : "#059669"};">
+            ${isUnpaid ? `Bill: ₹${state.total}` : "Free"}
+          </span>
+        </div>
+        <div style="font-size:0.78rem; color:#4b5563;">
+          ${isUnpaid ? "Unpaid / Active Bill" : "Ready for next guest"}
+        </div>
+        ${isUnpaid ? `<button class="paid-btn" onclick="markTablePaid(${t})">Mark Paid & Reset</button>` : ""}
+      `;
+      grid.appendChild(box);
+    }
+  }
+
+  function markTablePaid(tNum) {
+    tablesRef.child(`table_${tNum}`).set({
+      status: "free",
+      items: [],
+      total: 0,
+      orderCount: 0,
+      kitchenStatus: "served",
+      kitchenItems: [],
+      updatedAt: Date.now()
+    });
+  }
+
+  function renderAdminList() {
+    const list = document.getElementById("adminList");
+    list.innerHTML = "";
+
+    menu.forEach(item => {
+      const fallback = item.category === "Beverages" ? "☕" : "🍽️";
+      const thumbHtml = item.image
+        ? `<img src="${item.image}" alt="${item.name}" class="admin-thumb" />`
+        : `<div class="admin-thumb">${fallback}</div>`;
+
+      const row = document.createElement("div");
+      row.className = "menu-row";
+      row.innerHTML = `
+        <div class="menu-item-left">
+          ${thumbHtml}
+          <div>
+            <strong>${item.name}</strong> <span style="color:#059669; font-weight:600;">₹${item.price}</span>
+            <div style="font-size:0.78rem; color:#6b7280;">${item.category}</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="photo-btn" onclick="triggerRowImagePicker(${item.id})">Photo</button>
+          <button type="button" class="star-btn ${item.special ? "active" : ""}" onclick="toggleSpecial(${item.id})" title="Today's Special">⭐</button>
+          <button type="button" class="toggle-btn ${item.available ? "in-stock" : "out-stock"}" onclick="toggleAvailable(${item.id})">
+            ${item.available ? "Available" : "Sold Out"}
+          </button>
+          <button type="button" class="del-btn" onclick="deleteItem(${item.id})" title="Delete">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function renderSalesTab() {
+    const now = new Date();
+    const todayKey = getLocalDateKey(now);
+    const currentMonthKey = getLocalMonthKey(now);
+
+    const monthKeysSet = new Set([currentMonthKey, ...Object.keys(monthlyStatsMap)]);
+    const sortedMonthKeys = Array.from(monthKeysSet).sort((a, b) => b.localeCompare(a)).slice(0, MAX_HISTORY_MONTHS);
+
+    if (!sortedMonthKeys.includes(selectedMonthKey)) {
+      selectedMonthKey = currentMonthKey;
+    }
+
+    // 1. Month selector pills
+    document.getElementById("selectedMonthHeading").textContent = `${formatMonthLabel(selectedMonthKey)} Summary`;
+    document.getElementById("monthRetentionChip").textContent = `${sortedMonthKeys.length} / ${MAX_HISTORY_MONTHS} Months (FIFO)`;
+
+    document.getElementById("monthSelectorBar").innerHTML = sortedMonthKeys.map(mk => {
+      const mDays = monthlyStatsMap[mk]?.days || {};
+      const mRev = Object.values(mDays).reduce((sum, d) => sum + (d?.totalRevenue || 0), 0);
+      const isActive = mk === selectedMonthKey;
+      return `
+        <button type="button" class="month-pill ${isActive ? "active" : ""}" onclick="selectSalesMonth('${mk}')">
+          ${formatMonthLabel(mk)} · ₹${mRev}
+        </button>
+      `;
+    }).join("");
+
+    // 2. Selected month totals across its days
+    const daysMapForMonth = monthlyStatsMap[selectedMonthKey]?.days || {};
+    const dayKeysSet = new Set(Object.keys(daysMapForMonth));
+    if (selectedMonthKey === currentMonthKey) {
+      dayKeysSet.add(todayKey);
+    }
+    const sortedDayKeys = Array.from(dayKeysSet).sort((a, b) => b.localeCompare(a));
+
+    if (!sortedDayKeys.includes(selectedDateKey)) {
+      selectedDateKey = sortedDayKeys[0] || todayKey;
+    }
+
+    let monthRev = 0;
+    let monthOrd = 0;
+    let activeDaysCount = 0;
+    sortedDayKeys.forEach(dk => {
+      const d = daysMapForMonth[dk];
+      if (d && (d.totalRevenue > 0 || d.totalOrders > 0)) {
+        monthRev += d.totalRevenue || 0;
+        monthOrd += d.totalOrders || 0;
+        activeDaysCount += 1;
+      }
+    });
+    const monthAvg = activeDaysCount > 0 ? Math.round(monthRev / activeDaysCount) : 0;
+
+    document.getElementById("monthRevenue").textContent = monthRev;
+    document.getElementById("monthOrders").textContent = monthOrd;
+    document.getElementById("monthDailyAvg").textContent = monthAvg;
+
+    // 3. Date pills inside selected calendar month
+    document.getElementById("dateSelectorBar").innerHTML = sortedDayKeys.map(dk => {
+      const d = daysMapForMonth[dk] || { totalRevenue: 0 };
+      const label = formatDisplayDate(dk);
+      const isActive = dk === selectedDateKey;
+      return `
+        <button type="button" class="date-pill ${isActive ? "active" : ""}" onclick="selectSalesDate('${dk}')">
+          <span class="dp-day">${label}</span>
+          <span class="dp-amt">₹${d.totalRevenue || 0}</span>
+        </button>
+      `;
+    }).join("");
+
+    // 4. Selected day stats & breakdowns
+    const dayLabel = formatDisplayDate(selectedDateKey);
+    document.getElementById("selectedDateLabel").textContent = `${dayLabel} (${selectedDateKey})`;
+    document.getElementById("itemCardDateTag").textContent = dayLabel;
+    document.getElementById("slotCardDateTag").textContent = dayLabel;
+    document.getElementById("soldOutCardDateTag").textContent = dayLabel;
+
+    const dayData = daysMapForMonth[selectedDateKey] || { totalRevenue: 0, totalOrders: 0, itemCounts: {}, itemRevenues: {}, timeSlots: {} };
+    const rev = dayData.totalRevenue || 0;
+    const ord = dayData.totalOrders || 0;
+    const avg = ord > 0 ? Math.round(rev / ord) : 0;
+
+    document.getElementById("statRevenue").textContent = rev;
+    document.getElementById("statOrders").textContent = ord;
+    document.getElementById("statAvgTicket").textContent = avg;
+
+    const priceMap = {};
+    menu.forEach(m => { priceMap[m.name] = m.price; });
+
+    const counts = dayData.itemCounts || {};
+    const storedRevs = dayData.itemRevenues || {};
+    const itemEntries = Object.entries(counts)
+      .map(([name, qty]) => ({
+        name,
+        qty,
+        estRev: storedRevs[name] !== undefined ? storedRevs[name] : qty * (priceMap[name] || 20)
+      }))
+      .sort((a, b) => b.estRev - a.estRev);
+
+    const totalEstRev = itemEntries.reduce((s, x) => s + x.estRev, 0) || 1;
+    const maxEstRev = itemEntries.length ? itemEntries[0].estRev : 1;
+
+    document.getElementById("itemBarsList").innerHTML = itemEntries.length
+      ? itemEntries.map(x => {
+          const widthPct = Math.round((x.estRev / maxEstRev) * 100);
+          const sharePct = Math.round((x.estRev / totalEstRev) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span><strong>${x.name}</strong> (${x.qty} sold)</span>
+                <span><strong>₹${x.estRev}</strong> · ${sharePct}% share</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill green" style="width:${widthPct}%;"></div></div>
+            </div>
+          `;
+        }).join("")
+      : `<span style="font-size:0.82rem; color:#6b7280;">No sales recorded for ${dayLabel}.</span>`;
+
+    const slots = Object.entries(dayData.timeSlots || {}).sort((a, b) => b[1] - a[1]);
+    const maxSlot = slots.length ? slots[0][1] : 1;
+
+    document.getElementById("slotBarsList").innerHTML = slots.length
+      ? slots.map(([slot, count]) => {
+          const pct = Math.round((count / maxSlot) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-head"><span>${slot}</span><strong>${count} orders</strong></div>
+              <div class="bar-track"><div class="bar-fill amber" style="width:${pct}%;"></div></div>
+            </div>
+          `;
+        }).join("")
+      : `<span style="font-size:0.82rem; color:#6b7280;">No slot data for ${dayLabel}.</span>`;
+
+    const daySoldOuts = soldOutHistoryList.filter(s => !s.dateKey || s.dateKey === selectedDateKey);
+    document.getElementById("soldOutLogList").innerHTML = daySoldOuts.length
+      ? daySoldOuts.map(s => `
+          <div class="bar-row">
+            <div class="bar-head">
+              <strong>${s.name}</strong>
+              <span>Sold out at <strong>${s.soldOutAt}</strong></span>
+            </div>
+            <div class="soldout-note">${s.beforeCloseText}</div>
+          </div>
+        `).join("")
+      : `<span style="font-size:0.82rem; color:#6b7280;">No sold-out items recorded for ${dayLabel}.</span>`;
+  }
+
+  function renderReviewsTab() {
+    const todayKey = getLocalDateKey(new Date());
+    const scopedReviews = reviewScope === "today"
+      ? latestReviews.filter(r => {
+          if (!r.createdAt) return true;
+          return getLocalDateKey(new Date(r.createdAt)) === todayKey;
+        })
+      : latestReviews;
+
+    const goodCount = scopedReviews.filter(r => r.rating === "Good").length;
+    const avgCount = scopedReviews.filter(r => r.rating === "Average").length;
+    const poorCount = scopedReviews.filter(r => r.rating === "Poor").length;
+    const total = goodCount + avgCount + poorCount;
+
+    const goodPct = total ? Math.round((goodCount / total) * 100) : 0;
+    const avgPct = total ? Math.round((avgCount / total) * 100) : 0;
+    const poorPct = total ? Math.max(0, 100 - goodPct - avgPct) : 0;
+
+    const gEnd = (goodPct / 100) * 360;
+    const aEnd = gEnd + (avgPct / 100) * 360;
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function slicePath(cx, cy, r, startDeg, endDeg) {
+      if (endDeg - startDeg >= 359.9) {
+        return `M ${cx} ${cy - r} A ${r} ${r} 0 1 0 ${cx - 0.01} ${cy - r} Z`;
+      }
+      const start = polarToCartesian(cx, cy, r, endDeg);
+      const end = polarToCartesian(cx, cy, r, startDeg);
+      const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
+    }
+
+    const pieSvg = total > 0 ? `
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        ${goodPct > 0 ? `<path d="${slicePath(55, 55, 50, 0, gEnd)}" fill="#10b981"/>` : ""}
+        ${avgPct > 0 ? `<path d="${slicePath(55, 55, 50, gEnd, aEnd)}" fill="#f59e0b"/>` : ""}
+        ${poorPct > 0 ? `<path d="${slicePath(55, 55, 50, aEnd, 360)}" fill="#ef4444"/>` : ""}
+      </svg>
+    ` : `<div style="width:110px;height:110px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:#6b7280;">No data</div>`;
+
+    document.getElementById("ratingChartArea").innerHTML = `
+      ${pieSvg}
+      <div style="flex:1; min-width:190px;">
+        <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Good: <strong>${goodCount}</strong> (${goodPct}%)</div>
+        <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill green" style="width:${goodPct}%;"></div></div>
+
+        <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Average: <strong>${avgCount}</strong> (${avgPct}%)</div>
+        <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill amber" style="width:${avgPct}%;"></div></div>
+
+        <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Poor: <strong>${poorCount}</strong> (${poorPct}%)</div>
+        <div class="bar-track"><div class="bar-fill red" style="width:${poorPct}%;"></div></div>
+      </div>
+    `;
+
+    const filteredList = scopedReviews.filter(r => {
+      if (reviewRatingFilter === "All") return true;
+      return r.rating === reviewRatingFilter;
+    });
+
+    const box = document.getElementById("reviewsList");
+    if (!filteredList.length) {
+      box.innerHTML = `<span style="font-size:0.82rem; color:#6b7280;">No ${reviewRatingFilter === "All" ? "" : reviewRatingFilter + " "}feedback found for ${reviewScope === "today" ? "Today" : "All Days"}.</span>`;
+      return;
+    }
+
+    box.innerHTML = filteredList.slice(0, 30).map(r => {
+      const cls = r.rating === "Good" ? "badge-good" : r.rating === "Poor" ? "badge-poor" : "badge-avg";
+      return `
+        <div class="review-item">
+          <div class="review-head">
+            <span><span class="${cls}">${r.rating}</span> <strong style="font-size:0.82rem; margin-left:6px;">Table ${r.table || "-"}</strong></span>
+            <div class="review-meta-right">
+              <span style="font-size:0.75rem; color:#6b7280;">${r.time || ""}</span>
+              <button type="button" class="review-del-btn" onclick="deleteReview('${r.key}')">Delete</button>
+            </div>
+          </div>
+          ${r.comment ? `<div style="font-size:0.88rem; margin-top:6px; color:#1f2937;">"${r.comment}"</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+</script>
+</body>
+</html>
